@@ -1,0 +1,22 @@
+name: Distribute signed APK 1.0.5
+on:
+  push:
+    branches: ['release/icons-v1.0.5']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          cd distribution/1.0.5
+          sha256sum -c SHA256SUMS.txt
+          test -z "$(gh release list -L1)"
+          gh release create v1.0.5 Lunivra-1.0.5.apk update.json SHA256SUMS.txt --target 5d788617c533f79df110e0ade173dbe2a3f1fd5f --title 'Lunivra 1.0.5' --notes 'Nuevo icono adaptativo de estilo gótico y variante monocromática. Primera edición de producción con el paquete es.koalasan.lunivra. Se instala por separado. Conserva la versión anterior hasta configurar las cuentas y comprobar los datos.'
+          gh release view v1.0.5 --json assets --jq '.assets[].digest' | grep -Fx 'sha256:a9be5c7a5a627bcacb937f4cf1a085dde04312886006ff83741d98167427a91f'
+        env:
+          GH_TOKEN: ${{ github.token }}
